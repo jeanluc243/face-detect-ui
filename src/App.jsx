@@ -43,6 +43,8 @@ const memberList = [
   'UMBA KISIMBA Matthieu',
 ]
 
+const faceBox = { x: 16, y: 9, width: 68, height: 79 }
+
 function formatBytes(bytes) {
   if (!bytes) return '--'
   if (bytes < 1024) return `${bytes} B`
@@ -128,6 +130,40 @@ function LinkButtons({ links }) {
           </a>
         </Button>
       ))}
+    </div>
+  )
+}
+
+function LandmarkOverlay({ showNameTag = false, showLegend = true }) {
+  return (
+    <div className="pointer-events-none absolute inset-0">
+      <svg
+        viewBox="0 0 100 100"
+        className="absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      >
+        <rect
+          x={faceBox.x}
+          y={faceBox.y}
+          width={faceBox.width}
+          height={faceBox.height}
+          fill="none"
+          stroke="#ef4444"
+          strokeWidth="0.6"
+        />
+      </svg>
+
+      {showNameTag ? (
+        <div className="absolute left-4 top-4 rounded-full bg-black/90 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm">
+          Jean Luc • 98.4%
+        </div>
+      ) : null}
+
+      {showLegend ? (
+        <div className="absolute bottom-4 left-4 rounded-2xl bg-black/88 px-3 py-2 text-[10px] text-white shadow-lg">
+          <span>ZONE DU VISAGE</span>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -300,22 +336,26 @@ function App() {
                         }}
                       />
                     </div>
+                    <LandmarkOverlay />
                     <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-zinc-700">
                       Rogner avant televersement
                     </div>
                   </>
                 ) : previewUrl ? (
-                  <img
-                    src={previewUrl}
-                    alt="Apercu de l'image selectionnee"
-                    className="h-full max-h-[520px] w-full object-contain"
-                    onLoad={(event) => {
-                      setImageSize({
-                        width: event.currentTarget.naturalWidth,
-                        height: event.currentTarget.naturalHeight,
-                      })
-                    }}
-                  />
+                  <div className="relative inline-block max-h-[520px]">
+                    <img
+                      src={previewUrl}
+                      alt="Apercu de l'image selectionnee"
+                      className="block max-h-[520px] max-w-full object-contain"
+                      onLoad={(event) => {
+                        setImageSize({
+                          width: event.currentTarget.naturalWidth,
+                          height: event.currentTarget.naturalHeight,
+                        })
+                      }}
+                    />
+                    <LandmarkOverlay showLegend={false} showNameTag />
+                  </div>
                 ) : (
                   <div className="flex max-w-md flex-col items-center px-6 text-center">
                     <div className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-violet-200 bg-violet-50 text-violet-600">
@@ -324,10 +364,6 @@ function App() {
                     <h3 className="text-2xl font-medium tracking-[-0.04em] text-zinc-950">
                       Prenez une photo ou importez une image
                     </h3>
-                    <p className="mt-3 text-sm leading-6 text-zinc-500 sm:text-base">
-                      Ideal pour tester votre interface de detection faciale avec
-                      un vrai apercu local, sans rechargement de page.
-                    </p>
                   </div>
                 )}
               </div>
@@ -449,14 +485,9 @@ function App() {
                 <h3 className="text-lg font-medium tracking-[-0.03em] text-zinc-950">
                   Etat de detection
                 </h3>
-                <p className="text-sm leading-6 text-zinc-500">
-                  Cette interface est prete a recevoir la reponse d'un modele.
-                  Vous pourrez afficher ici le nombre de visages detectes, le
-                  score de confiance et les coordonnees des zones detectees.
-                </p>
                 <div className="rounded-2xl border border-dashed border-violet-200 bg-violet-50 px-4 py-4 text-sm text-violet-700">
                   {selectedFile
-                    ? "Image prete pour l'analyse. Branchez votre endpoint pour lancer la detection."
+                    ? 'En attente du endpoint, avec possibilite de cercler le visage, afficher le nom et la probabilite.'
                     : 'Televersez une image pour remplir ce panneau automatiquement.'}
                 </div>
               </div>
